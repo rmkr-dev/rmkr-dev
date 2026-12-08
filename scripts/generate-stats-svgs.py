@@ -84,13 +84,17 @@ def langs_card(langs: list[tuple[str, int]], width: int = 420) -> str:
         "  .border { stroke: #30363d; fill: #0d1117; }",
         "</style>",
         f'<rect class="border" x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8"/>',
-        f'<text class="title" x="20" y="32">Top Languages</text>',
+        '<text class="title" x="20" y="32">Top Languages</text>',
         f'<rect x="20" y="{bar_y}" width="{width - 40}" height="{bar_h}" rx="5" fill="#21262d"/>',
     ]
     x = 20
     inner_w = width - 40
+    bar_end = 20 + inner_w
     for i, (name, n) in enumerate(langs):
-        w = max(2, int(inner_w * (n / total)))
+        remaining = bar_end - x
+        if remaining <= 0:
+            break
+        w = min(remaining, max(2, int(inner_w * (n / total))))
         color = colors[i % len(colors)]
         lines.append(f'<rect x="{x}" y="{bar_y}" width="{w}" height="{bar_h}" fill="{color}"/>')
         x += w
@@ -141,7 +145,7 @@ def main() -> int:
             ("Followers", str(user.get("followers") or 0)),
         ],
     )
-    (out_dir / "github-stats.svg").write_text(stats_svg)
+    (out_dir / "github-stats.svg").write_text(stats_svg, encoding="utf-8")
 
     lang_bytes: Counter[str] = Counter()
     for r in public:
@@ -158,7 +162,7 @@ def main() -> int:
     top = lang_bytes.most_common(8)
     if not top:
         top = [("Unknown", 1)]
-    (out_dir / "github-top-langs.svg").write_text(langs_card(top))
+    (out_dir / "github-top-langs.svg").write_text(langs_card(top), encoding="utf-8")
 
     # Lightweight streak substitute: recent public push activity count from events
     try:
@@ -176,7 +180,7 @@ def main() -> int:
         ],
         width=420,
     )
-    (out_dir / "github-streak.svg").write_text(streak_svg)
+    (out_dir / "github-streak.svg").write_text(streak_svg, encoding="utf-8")
     print(f"Wrote SVGs to {out_dir}")
     return 0
 
